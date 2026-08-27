@@ -1,7 +1,12 @@
 import { useApp } from '../../context/AppContext'
 
 export default function HomeScreen() {
-  const { goTo } = useApp()
+  const { goTo, playMusic } = useApp()
+
+  const handleOpen = () => {
+    playMusic()
+    goTo('music')
+  }
 
   return (
     <div style={{
@@ -79,7 +84,7 @@ export default function HomeScreen() {
         </p>
 
         <button className="btn-rose" style={{ width: '100%', maxWidth: 280, fontSize: 16 }}
-          onClick={() => goTo('music')}>
+          onClick={handleOpen}>
           Open it ✨
         </button>
       </div>

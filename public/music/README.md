@@ -1,4 +1,5 @@
-# Add your invitation song here
-# Filename: invitation-song.mp3
-# The app will gracefully show the player as unavailable if this file is missing.
-# Place your MP3 file in this directory with the exact name: invitation-song.mp3
+# Invitation Song
+The application uses the remote MP3 source configured in `src/context/AppContext.tsx`:
+https://files.catbox.moe/p5gn3d.mp3
+
+Local fallback / offline files can optionally be placed here as `invitation-song.mp3`.
