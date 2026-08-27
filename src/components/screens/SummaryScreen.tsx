@@ -1,11 +1,39 @@
+import { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 
 export default function SummaryScreen() {
-  const { selectedRestaurant, selectedDate, selectedTime, goTo } = useApp()
+  const {
+    selectedRestaurant,
+    selectedDate,
+    selectedTime,
+    goTo,
+    submitPlan,
+    submissionStatus,
+    submissionError,
+  } = useApp()
+
+  const [localNotice, setLocalNotice] = useState<string | null>(null)
+  const isSending = submissionStatus === 'sending'
 
   const formatDate = (d: Date | null) => {
     if (!d) return '—'
     return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })
+  }
+
+  const handleLockItIn = async () => {
+    if (isSending) return
+    setLocalNotice(null)
+
+    const success = await submitPlan()
+    if (!success) {
+      setLocalNotice("Your plan is saved, but the notification couldn't be sent right now.")
+      // Gracefully advance to confirmation after brief feedback so the user experience is never blocked
+      setTimeout(() => {
+        goTo('confirmation')
+      }, 1000)
+    } else {
+      goTo('confirmation')
+    }
   }
 
   return (
@@ -64,6 +92,7 @@ export default function SummaryScreen() {
               </div>
               <button
                 onClick={() => goTo('restaurants')}
+                disabled={isSending}
                 style={{
                   fontSize: 12, color: 'var(--rose)',
                   border: '1px solid var(--rose-container)',
@@ -94,6 +123,7 @@ export default function SummaryScreen() {
               </div>
               <button
                 onClick={() => goTo('datetime')}
+                disabled={isSending}
                 style={{
                   fontSize: 12, color: 'var(--rose)',
                   border: '1px solid var(--rose-container)',
@@ -123,6 +153,7 @@ export default function SummaryScreen() {
               </div>
               <button
                 onClick={() => goTo('datetime')}
+                disabled={isSending}
                 style={{
                   fontSize: 12, color: 'var(--rose)',
                   border: '1px solid var(--rose-container)',
@@ -136,18 +167,41 @@ export default function SummaryScreen() {
 
         <p style={{
           fontSize: 14, color: 'var(--text-muted)',
-          fontStyle: 'italic', marginBottom: 28,
+          fontStyle: 'italic', marginBottom: 20,
           lineHeight: 1.6,
         }}>
           Good food. Good company. Good evening. 🌆
         </p>
 
+        {/* Fallback Notice */}
+        {(localNotice || submissionError) && (
+          <div style={{
+            marginBottom: 16,
+            padding: '10px 14px',
+            borderRadius: 14,
+            background: 'rgba(254,214,217,0.7)',
+            border: '1px solid var(--rose-light)',
+            fontSize: 13,
+            color: 'var(--rose-dark)',
+            lineHeight: 1.4,
+          }}>
+            {localNotice || submissionError}
+          </div>
+        )}
+
         <button
           className="btn-rose"
-          style={{ width: '100%', maxWidth: 300, fontSize: 16 }}
-          onClick={() => goTo('confirmation')}
+          style={{
+            width: '100%',
+            maxWidth: 300,
+            fontSize: 16,
+            opacity: isSending ? 0.75 : 1,
+            cursor: isSending ? 'not-allowed' : 'pointer',
+          }}
+          disabled={isSending}
+          onClick={handleLockItIn}
         >
-          Lock it in ✨
+          {isSending ? 'Locking it in... ✨' : 'Lock it in ✨'}
         </button>
       </div>
     </div>

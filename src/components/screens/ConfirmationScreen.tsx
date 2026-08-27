@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useApp } from '../../context/AppContext'
 
 export default function ConfirmationScreen() {
-  const { selectedRestaurant, selectedDate, selectedTime, reset, goTo } = useApp()
+  const { selectedRestaurant, selectedDate, selectedTime, reset, goTo, submissionStatus } = useApp()
   const firedRef = useRef(false)
 
   const formatDate = (d: Date | null) =>
@@ -90,7 +90,7 @@ export default function ConfirmationScreen() {
         <div className="glass" style={{
           borderRadius: 20,
           padding: '18px 20px',
-          marginBottom: 28,
+          marginBottom: 20,
           background: 'rgba(254,214,217,0.3)',
           textAlign: 'left',
         }}>
@@ -109,6 +109,12 @@ export default function ConfirmationScreen() {
             </div>
           </div>
         </div>
+
+        {submissionStatus === 'error' && (
+          <p style={{ fontSize: 12, color: 'var(--rose)', fontStyle: 'italic', marginBottom: 18 }}>
+            Your plan is confirmed! (Email notification could not be sent right now).
+          </p>
+        )}
 
         {/* Share buttons */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', marginBottom: 20 }}>

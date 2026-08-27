@@ -13,13 +13,16 @@
     "framer-motion": "^11.3.8",
     "lucide-react": "^0.414.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "resend": "^6.24.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0-beta.7",
     "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^26.4.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@vercel/node": "^9.0.1",
     "@vitejs/plugin-react": "^4.3.1",
     "tailwindcss": "^4.0.0-beta.7",
     "typescript": "^5.5.3",

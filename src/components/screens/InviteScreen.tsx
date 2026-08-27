@@ -1,7 +1,7 @@
 import { useApp } from '../../context/AppContext'
 
 export default function InviteScreen() {
-  const { goTo } = useApp()
+  const { goTo, setInvitationResponse } = useApp()
 
   return (
     <div style={{
@@ -56,14 +56,20 @@ export default function InviteScreen() {
           <button
             className="btn-rose"
             style={{ width: '100%', maxWidth: 300, fontSize: 16, padding: '16px 32px' }}
-            onClick={() => goTo('yes')}
+            onClick={() => {
+              setInvitationResponse('yes')
+              goTo('yes')
+            }}
           >
             YES, LET&apos;S GO 💗
           </button>
           <button
             className="btn-ghost"
             style={{ width: '100%', maxWidth: 300 }}
-            onClick={() => goTo('no')}
+            onClick={() => {
+              setInvitationResponse('no')
+              goTo('no')
+            }}
           >
             NO 🙃
           </button>

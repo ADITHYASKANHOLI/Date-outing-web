@@ -25,12 +25,17 @@ export interface Restaurant {
 
 export const MUSIC_URL = 'https://files.catbox.moe/p5gn3d.mp3'
 
+export type SubmissionStatus = 'idle' | 'sending' | 'success' | 'error'
+
 interface AppState {
   step: Step
   selectedMood: string | null
   selectedRestaurant: Restaurant | null
   selectedDate: Date | null
   selectedTime: string | null
+  invitationResponse: 'yes' | 'no' | null
+  submissionStatus: SubmissionStatus
+  submissionError: string | null
   isMuted: boolean
   isPlaying: boolean
   isLoading: boolean
@@ -46,6 +51,8 @@ interface AppContextValue extends AppState {
   setRestaurant: (r: Restaurant) => void
   setDate: (d: Date) => void
   setTime: (t: string) => void
+  setInvitationResponse: (resp: 'yes' | 'no') => void
+  submitPlan: () => Promise<boolean>
   toggleMute: () => void
   setVolume: (val: number) => void
   audioRef: React.RefObject<HTMLAudioElement | null>
@@ -65,6 +72,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
+  const [invitationResponse, setInvitationResponse] = useState<'yes' | 'no' | null>('yes')
+  const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>('idle')
+  const [submissionError, setSubmissionError] = useState<string | null>(null)
   const [isMuted, setIsMuted] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -188,6 +198,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [playMusic])
 
+  const submitPlan = useCallback(async (): Promise<boolean> => {
+    // Prevent duplicate triggers
+    if (submissionStatus === 'sending' || submissionStatus === 'success') {
+      return true
+    }
+    setSubmissionStatus('sending')
+    setSubmissionError(null)
+
+    const payload = {
+      name: 'Layana',
+      mood: selectedMood || 'Happy',
+      invitationResponse: invitationResponse || 'yes',
+      restaurant: selectedRestaurant?.name || 'Paragon Restaurant Calicut',
+      restaurantLocation: selectedRestaurant?.location || 'Mavoor Road, Kozhikode',
+      date: selectedDate
+        ? selectedDate.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+        : 'Not selected',
+      time: selectedTime || '7:00 PM',
+      timestamp: new Date().toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        dateStyle: 'full',
+        timeStyle: 'medium',
+      }),
+      websiteUrl: typeof window !== 'undefined' ? window.location.origin : '',
+    }
+
+    try {
+      const res = await fetch('/api/send-response', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}))
+        throw new Error(errorData.error || `Server responded with ${res.status}`)
+      }
+
+      setSubmissionStatus('success')
+      return true
+    } catch (err) {
+      console.warn('Could not send notification email:', err)
+      setSubmissionStatus('error')
+      setSubmissionError("Your plan is saved, but the notification couldn't be sent right now.")
+      return false
+    }
+  }, [submissionStatus, selectedMood, invitationResponse, selectedRestaurant, selectedDate, selectedTime])
+
   const goTo = useCallback((s: Step) => {
     setStep(s)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -203,6 +263,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSelectedRestaurant(null)
     setSelectedDate(null)
     setSelectedTime(null)
+    setInvitationResponse('yes')
+    setSubmissionStatus('idle')
+    setSubmissionError(null)
     setNoStageState('first')
   }, [])
 
@@ -213,6 +276,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       selectedRestaurant,
       selectedDate,
       selectedTime,
+      invitationResponse,
+      submissionStatus,
+      submissionError,
       isMuted,
       isPlaying,
       isLoading,
@@ -225,6 +291,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setRestaurant: setSelectedRestaurant,
       setDate: setSelectedDate,
       setTime: setSelectedTime,
+      setInvitationResponse,
+      submitPlan,
       toggleMute,
       setVolume,
       audioRef,

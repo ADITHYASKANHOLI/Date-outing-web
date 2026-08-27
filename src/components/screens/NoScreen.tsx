@@ -1,7 +1,7 @@
 import { useApp } from '../../context/AppContext'
 
 export default function NoScreen() {
-  const { goTo, noStage, setNoStage } = useApp()
+  const { goTo, noStage, setNoStage, setInvitationResponse } = useApp()
 
   if (noStage === 'final') {
     return (
@@ -74,7 +74,10 @@ export default function NoScreen() {
           <button
             className="btn-rose"
             style={{ width: '100%', maxWidth: 300 }}
-            onClick={() => goTo('yes')}
+            onClick={() => {
+              setInvitationResponse('yes')
+              goTo('yes')
+            }}
           >
             Okay okay, I&apos;ll think about it 💗
           </button>
